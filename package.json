@@ -37,8 +37,8 @@
     "typescript": "5.1.6"
   },
   "scripts": {
-    "start": "mate-scripts start -l",
-    "build": "mate-scripts build",
+    "start": "node init && mate-scripts start -l",
+    "build": "node init && mate-scripts build",
     "test": "mate-scripts test -l",
     "style-format": "npx stylelint 'src/**/*.scss' --fix --allow-empty-input",
     "lint-js": "mate-scripts lint -j",
