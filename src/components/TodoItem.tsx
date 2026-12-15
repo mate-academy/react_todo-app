@@ -41,7 +41,7 @@ export const TodoItem: React.FC<TodoItemProps> = ({ todo }) => {
   };
 
   const handleKeyUp = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key == 'Escape') {
+    if (event.key === 'Escape') {
       setEditedTitle(title);
       setIsEditing(false);
     }
