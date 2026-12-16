@@ -27,6 +27,23 @@ export const TodoItem = ({ todo, onDelete }: Props) => {
     setIsEditing(false);
   };
 
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    saveTitle();
+  };
+
+  const handleKeyUp = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      setEditedTitle(todo.title);
+      setIsEditing(false);
+    }
+  };
+
+  const handleStartEditing = () => {
+    setEditedTitle(todo.title);
+    setIsEditing(true);
+  };
+
   return (
     <div
       data-cy="Todo"
@@ -47,12 +64,7 @@ export const TodoItem = ({ todo, onDelete }: Props) => {
       </label>
 
       {isEditing ? (
-        <form
-          onSubmit={e => {
-            e.preventDefault();
-            saveTitle();
-          }}
-        >
+        <form onSubmit={handleSubmit}>
           <input
             data-cy="TodoTitleField"
             type="text"
@@ -62,12 +74,7 @@ export const TodoItem = ({ todo, onDelete }: Props) => {
             onChange={event => setEditedTitle(event.target.value)}
             autoFocus
             onBlur={saveTitle}
-            onKeyUp={e => {
-              if (e.key === 'Escape') {
-                setEditedTitle(todo.title);
-                setIsEditing(false);
-              }
-            }}
+            onKeyUp={handleKeyUp}
           />
         </form>
       ) : (
@@ -75,10 +82,7 @@ export const TodoItem = ({ todo, onDelete }: Props) => {
           <span
             data-cy="TodoTitle"
             className="todo__title"
-            onDoubleClick={() => {
-              setEditedTitle(todo.title);
-              setIsEditing(true);
-            }}
+            onDoubleClick={handleStartEditing}
           >
             {todo.title}
           </span>
