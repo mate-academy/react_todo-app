@@ -1,7 +1,80 @@
 /* eslint-disable jsx-a11y/control-has-associated-label */
-import React from 'react';
+import React, { useContext, useRef, useState } from "react";
+import { TodoContext } from "./context/TodoContext";
+import { TodoItem } from "./components/TodoItem";
+import classNames from "classnames";
+
+const FILTERS = {
+  ALL: "all",
+  ACTIVE: "active",
+  COMPLETED: "completed",
+};
 
 export const App: React.FC = () => {
+  const context = useContext(TodoContext);
+  const [newTodoTitle, setNewTodoTitle] = useState("");
+  const [filter, setFilter] = useState(FILTERS.ALL);
+  const newTodoField = useRef<HTMLInputElement>(null);
+
+  if (!context) {
+    throw new Error("TodoContext is not provided");
+  }
+
+  const { todos, setTodos } = context;
+  const activeTodos = todos.filter((todo) => todo.completed === false);
+
+  const visibleTodos = todos.filter((todo) => {
+    if (filter === FILTERS.ACTIVE) {
+      return todo.completed === false;
+    }
+
+    if (filter === FILTERS.COMPLETED) {
+      return todo.completed === true;
+    }
+
+    return true;
+  });
+
+  const handleToggle = (todoId: number) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === todoId ? { ...todo, completed: !todo.completed } : todo,
+      ),
+    );
+  };
+
+  const handleToggleAll = () => {
+    const allCompleted = todos.every((todo) => todo.completed);
+
+    setTodos(
+      todos.map((todo) => ({
+        ...todo,
+        completed: !allCompleted,
+      })),
+    );
+  };
+
+  const handleDelete = (todoId: number) => {
+    setTodos(todos.filter((todo) => todo.id !== todoId));
+    newTodoField.current?.focus();
+  };
+
+  const handleSave = (todoId: number, newTitle: string) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === todoId ? { ...todo, title: newTitle } : todo,
+      ),
+    );
+  };
+
+  const handleClearCompleted = () => {
+    setTodos(todos.filter((todo) => todo.completed === false));
+    newTodoField.current?.focus();
+  };
+
+  const allCompleted =
+    todos.length > 0 && todos.every((todo) => todo.completed);
+
   return (
     <div className="todoapp">
       <h1 className="todoapp__title">todos</h1>
@@ -9,148 +82,119 @@ export const App: React.FC = () => {
       <div className="todoapp__content">
         <header className="todoapp__header">
           {/* this button should have `active` class only if all todos are completed */}
-          <button
-            type="button"
-            className="todoapp__toggle-all active"
-            data-cy="ToggleAllButton"
-          />
+          {todos.length > 0 && (
+            <button
+              type="button"
+              className={classNames("todoapp__toggle-all", {
+                active: allCompleted,
+              })}
+              data-cy="ToggleAllButton"
+              onClick={handleToggleAll}
+            />
+          )}
 
           {/* Add a todo on form submit */}
-          <form>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (newTodoTitle.trim() === "") {
+                return;
+              }
+
+              const todoIds = todos.map((todo) => todo.id);
+              const maxId = Math.max(0, ...todoIds);
+              const newTodo = {
+                id: maxId + 1,
+                title: newTodoTitle.trim(),
+                completed: false,
+              };
+
+              setTodos([...todos, newTodo]);
+              setNewTodoTitle("");
+            }}
+          >
             <input
+              ref={newTodoField}
+              autoFocus
               data-cy="NewTodoField"
               type="text"
               className="todoapp__new-todo"
               placeholder="What needs to be done?"
+              value={newTodoTitle}
+              onChange={(event) => setNewTodoTitle(event.target.value)}
             />
           </form>
         </header>
 
         <section className="todoapp__main" data-cy="TodoList">
-          {/* This is a completed todo */}
-          <div data-cy="Todo" className="todo completed">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-                checked
-              />
-            </label>
-
-            <span data-cy="TodoTitle" className="todo__title">
-              Completed Todo
-            </span>
-
-            {/* Remove button appears only on hover */}
-            <button type="button" className="todo__remove" data-cy="TodoDelete">
-              ×
-            </button>
-          </div>
-
-          {/* This todo is an active todo */}
-          <div data-cy="Todo" className="todo">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-              />
-            </label>
-
-            <span data-cy="TodoTitle" className="todo__title">
-              Not Completed Todo
-            </span>
-
-            <button type="button" className="todo__remove" data-cy="TodoDelete">
-              ×
-            </button>
-          </div>
-
-          {/* This todo is being edited */}
-          <div data-cy="Todo" className="todo">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-              />
-            </label>
-
-            {/* This form is shown instead of the title and remove button */}
-            <form>
-              <input
-                data-cy="TodoTitleField"
-                type="text"
-                className="todo__title-field"
-                placeholder="Empty todo will be deleted"
-                value="Todo is being edited now"
-              />
-            </form>
-          </div>
-
-          {/* This todo is in loadind state */}
-          <div data-cy="Todo" className="todo">
-            <label className="todo__status-label">
-              <input
-                data-cy="TodoStatus"
-                type="checkbox"
-                className="todo__status"
-              />
-            </label>
-
-            <span data-cy="TodoTitle" className="todo__title">
-              Todo is being saved now
-            </span>
-
-            <button type="button" className="todo__remove" data-cy="TodoDelete">
-              ×
-            </button>
-          </div>
+          {visibleTodos.map((todo) => (
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+              onSave={handleSave}
+            />
+          ))}
         </section>
 
         {/* Hide the footer if there are no todos */}
-        <footer className="todoapp__footer" data-cy="Footer">
-          <span className="todo-count" data-cy="TodosCounter">
-            3 items left
-          </span>
+        {todos.length > 0 && (
+          <footer className="todoapp__footer" data-cy="Footer">
+            <span className="todo-count" data-cy="TodosCounter">
+              {activeTodos.length === 1
+                ? "1 item left"
+                : `${activeTodos.length} items left`}
+            </span>
 
-          {/* Active link should have the 'selected' class */}
-          <nav className="filter" data-cy="Filter">
-            <a
-              href="#/"
-              className="filter__link selected"
-              data-cy="FilterLinkAll"
+            {/* Active link should have the 'selected' class */}
+            <nav className="filter" data-cy="Filter">
+              <a
+                href="#/"
+                className={classNames("filter__link", {
+                  selected: filter === FILTERS.ALL,
+                })}
+                data-cy="FilterLinkAll"
+                onClick={() => setFilter(FILTERS.ALL)}
+              >
+                All
+              </a>
+
+              <a
+                href="#/active"
+                className={classNames("filter__link", {
+                  selected: filter === FILTERS.ACTIVE,
+                })}
+                data-cy="FilterLinkActive"
+                onClick={() => setFilter(FILTERS.ACTIVE)}
+              >
+                Active
+              </a>
+
+              <a
+                href="#/completed"
+                className={classNames("filter__link", {
+                  selected: filter === FILTERS.COMPLETED,
+                })}
+                data-cy="FilterLinkCompleted"
+                onClick={() => setFilter(FILTERS.COMPLETED)}
+              >
+                Completed
+              </a>
+            </nav>
+
+            {/* this button should be disabled if there are no completed todos */}
+            <button
+              type="button"
+              className="todoapp__clear-completed"
+              data-cy="ClearCompletedButton"
+              onClick={handleClearCompleted}
+              disabled={todos.every((todo) => todo.completed === false)}
             >
-              All
-            </a>
-
-            <a
-              href="#/active"
-              className="filter__link"
-              data-cy="FilterLinkActive"
-            >
-              Active
-            </a>
-
-            <a
-              href="#/completed"
-              className="filter__link"
-              data-cy="FilterLinkCompleted"
-            >
-              Completed
-            </a>
-          </nav>
-
-          {/* this button should be disabled if there are no completed todos */}
-          <button
-            type="button"
-            className="todoapp__clear-completed"
-            data-cy="ClearCompletedButton"
-          >
-            Clear completed
-          </button>
-        </footer>
+              Clear completed
+            </button>
+          </footer>
+        )}
       </div>
     </div>
   );
