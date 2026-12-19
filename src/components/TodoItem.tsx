@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import classNames from "classnames";
 import type { Todo } from "../context/TodoContext";
 
 interface Props {
@@ -35,16 +36,22 @@ export const TodoItem: React.FC<Props> = ({
   };
 
   return (
-    <div data-cy="Todo" className={todo.completed ? "todo completed" : "todo"}>
-      <label className="todo__status-label">
+    <div
+      data-cy="Todo"
+      className={classNames("todo", {
+        completed: todo.completed,
+      })}
+    >
+      <div className="todo__status-label">
         <input
+          aria-label={`Mark ${todo.title} as completed`}
           data-cy="TodoStatus"
           type="checkbox"
           className="todo__status"
           checked={todo.completed}
           onChange={() => onToggle(todo.id)}
         />
-      </label>
+      </div>
 
       {isEditing ? (
         <form onSubmit={handleSubmit}>

@@ -2,11 +2,18 @@
 import React, { useContext, useRef, useState } from "react";
 import { TodoContext } from "./context/TodoContext";
 import { TodoItem } from "./components/TodoItem";
+import classNames from "classnames";
+
+const FILTERS = {
+  ALL: "all",
+  ACTIVE: "active",
+  COMPLETED: "completed",
+};
 
 export const App: React.FC = () => {
   const context = useContext(TodoContext);
   const [newTodoTitle, setNewTodoTitle] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(FILTERS.ALL);
   const newTodoField = useRef<HTMLInputElement>(null);
 
   if (!context) {
@@ -17,11 +24,11 @@ export const App: React.FC = () => {
   const activeTodos = todos.filter((todo) => todo.completed === false);
 
   const visibleTodos = todos.filter((todo) => {
-    if (filter === "active") {
+    if (filter === FILTERS.ACTIVE) {
       return todo.completed === false;
     }
 
-    if (filter === "completed") {
+    if (filter === FILTERS.COMPLETED) {
       return todo.completed === true;
     }
 
@@ -78,7 +85,9 @@ export const App: React.FC = () => {
           {todos.length > 0 && (
             <button
               type="button"
-              className={`todoapp__toggle-all ${allCompleted ? "active" : ""}`}
+              className={classNames("todoapp__toggle-all", {
+                active: allCompleted,
+              })}
               data-cy="ToggleAllButton"
               onClick={handleToggleAll}
             />
@@ -91,6 +100,7 @@ export const App: React.FC = () => {
               if (newTodoTitle.trim() === "") {
                 return;
               }
+
               const todoIds = todos.map((todo) => todo.id);
               const maxId = Math.max(0, ...todoIds);
               const newTodo = {
@@ -98,6 +108,7 @@ export const App: React.FC = () => {
                 title: newTodoTitle.trim(),
                 completed: false,
               };
+
               setTodos([...todos, newTodo]);
               setNewTodoTitle("");
             }}
@@ -140,27 +151,33 @@ export const App: React.FC = () => {
             <nav className="filter" data-cy="Filter">
               <a
                 href="#/"
-                className={`filter__link ${filter === "all" ? "selected" : ""}`}
+                className={classNames("filter__link", {
+                  selected: filter === FILTERS.ALL,
+                })}
                 data-cy="FilterLinkAll"
-                onClick={() => setFilter("all")}
+                onClick={() => setFilter(FILTERS.ALL)}
               >
                 All
               </a>
 
               <a
                 href="#/active"
-                className={`filter__link ${filter === "active" ? "selected" : ""}`}
+                className={classNames("filter__link", {
+                  selected: filter === FILTERS.ACTIVE,
+                })}
                 data-cy="FilterLinkActive"
-                onClick={() => setFilter("active")}
+                onClick={() => setFilter(FILTERS.ACTIVE)}
               >
                 Active
               </a>
 
               <a
                 href="#/completed"
-                className={`filter__link ${filter === "completed" ? "selected" : ""}`}
+                className={classNames("filter__link", {
+                  selected: filter === FILTERS.COMPLETED,
+                })}
                 data-cy="FilterLinkCompleted"
-                onClick={() => setFilter("completed")}
+                onClick={() => setFilter(FILTERS.COMPLETED)}
               >
                 Completed
               </a>

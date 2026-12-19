@@ -1,6 +1,6 @@
-import type { Dispatch, SetStateAction } from "react";
-import { createContext, useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import type { Dispatch, SetStateAction } from 'react';
+import { createContext, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 
 export interface Todo {
   id: number;
@@ -21,13 +21,13 @@ interface Props {
 
 export const TodoProvider = ({ children }: Props) => {
   const [todos, setTodos] = useState<Todo[]>(() => {
-    const savedTodos = localStorage.getItem("todos");
+    const savedTodos = localStorage.getItem('todos');
 
     return savedTodos ? (JSON.parse(savedTodos) as Todo[]) : [];
   });
 
   useEffect(() => {
-    localStorage.setItem("todos", JSON.stringify(todos));
+    localStorage.setItem('todos', JSON.stringify(todos));
   }, [todos]);
 
   return (
