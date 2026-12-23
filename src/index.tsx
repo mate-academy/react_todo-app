@@ -1,3 +1,4 @@
+import 'bulma/css/bulma.css';
 import { createRoot } from 'react-dom/client';
 
 import './styles/index.scss';
