@@ -40,6 +40,28 @@ export const Todo: React.FC<Props> = ({ todo }) => {
     setIsEditing(false);
   }
 
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    handleSaveTitle();
+  }
+
+  function handleKeyUp(event: React.KeyboardEvent<HTMLFormElement>) {
+    if (event.key === 'Escape') {
+      setTitle(todo.title);
+      setIsEditing(false);
+    }
+  }
+
+  function handleToggleStatus() {
+    setTodos(prevTodos =>
+      prevTodos.map(prevTodo =>
+        prevTodo.id === todo.id
+          ? { ...prevTodo, completed: !prevTodo.completed }
+          : prevTodo,
+      ),
+    );
+  }
+
   return (
     <div
       data-cy="Todo"
@@ -51,33 +73,17 @@ export const Todo: React.FC<Props> = ({ todo }) => {
           type="checkbox"
           className="todo__status"
           checked={todo.completed}
-          onChange={() =>
-            setTodos(prevTodos =>
-              prevTodos.map(prevTodo =>
-                prevTodo.id === todo.id
-                  ? { ...prevTodo, completed: !prevTodo.completed }
-                  : prevTodo,
-              ),
-            )
-          }
+          onChange={handleToggleStatus}
         />
       </label>
 
       {isEditing && (
         <form
-          onSubmit={event => {
-            event.preventDefault();
-            handleSaveTitle();
-          }}
+          onSubmit={handleSubmit}
           onBlur={() => {
             handleSaveTitle();
           }}
-          onKeyUp={event => {
-            if (event.key === 'Escape') {
-              setTitle(todo.title);
-              setIsEditing(false);
-            }
-          }}
+          onKeyUp={handleKeyUp}
         >
           <input
             data-cy="TodoTitleField"
