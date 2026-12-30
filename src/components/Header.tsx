@@ -7,20 +7,20 @@ export const Header = () => {
   const { tasks, setTasks } = useContext(TasksContext);
   const [title, setTitle] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const isAllComplated = tasks.every(task => task.completed);
+  const isAllCompleted = tasks.every(task => task.completed);
 
   const handleToggleAll = () => {
     setTasks(current =>
-      current.map(item => ({ ...item, completed: !isAllComplated })),
+      current.map(item => ({ ...item, completed: !isAllCompleted })),
     );
   };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
-    const normalizeTitle = title.trim();
+    const normalizedTitle = title.trim();
 
-    if (!normalizeTitle) {
+    if (!normalizedTitle) {
       return;
     }
 
@@ -28,7 +28,7 @@ export const Header = () => {
       ...current,
       {
         id: +new Date(),
-        title: normalizeTitle,
+        title: normalizedTitle,
         completed: false,
       },
     ]);
@@ -45,7 +45,7 @@ export const Header = () => {
         <button
           type="button"
           className={classNames('todoapp__toggle-all', {
-            active: isAllComplated,
+            active: isAllCompleted,
           })}
           data-cy="ToggleAllButton"
           onClick={() => handleToggleAll()}

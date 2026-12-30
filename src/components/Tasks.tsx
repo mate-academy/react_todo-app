@@ -49,12 +49,12 @@ export const Tasks = () => {
   };
 
   const handleSaveTask = (id: number) => {
-    const normalizeTitle = newTitle.trim();
+    const normalizedTitle = newTitle.trim();
 
-    if (normalizeTitle) {
+    if (normalizedTitle) {
       setTasks(current =>
         current.map(item =>
-          item.id === id ? { ...item, title: normalizeTitle } : item,
+          item.id === id ? { ...item, title: normalizedTitle } : item,
         ),
       );
     } else {

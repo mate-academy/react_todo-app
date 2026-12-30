@@ -13,12 +13,12 @@ export const Footer = () => {
   const { selectedFilter, setSelectedFilter } = useContext(FilterContext);
 
   const isDisable = !tasks.some(task => task.completed);
-  const onComplated = tasks.filter(task => !task.completed);
+  const onCompleted = tasks.filter(task => !task.completed);
 
   return (
     <footer className="todoapp__footer" data-cy="Footer">
       <span className="todo-count" data-cy="TodosCounter">
-        {onComplated.length} items left
+        {onCompleted.length} items left
       </span>
 
       <nav className="filter" data-cy="Filter">
@@ -42,7 +42,7 @@ export const Footer = () => {
         className="todoapp__clear-completed"
         data-cy="ClearCompletedButton"
         disabled={isDisable}
-        onClick={() => setTasks(onComplated)}
+        onClick={() => setTasks(onCompleted)}
       >
         Clear completed
       </button>
